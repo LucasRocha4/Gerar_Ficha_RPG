@@ -17,6 +17,7 @@ from app_gen_file_rpg.views import (
 )
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.views import LogoutView
+from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
@@ -36,7 +37,7 @@ urlpatterns = [
     path('charsheet/', charsheet, name='charsheet'), 
 
     # 5. Autenticação
-    path('login/', auth_views.LoginView.as_view(), name='login'),
+    path('login/', ensure_csrf_cookie(auth_views.LoginView.as_view()), name='login'),
     path('login/submit/', user_registration, name='registrar'),
     path('logout/', LogoutView.as_view(next_page='login'), name='logout'),
     

@@ -4,6 +4,7 @@ from django.views.generic import CreateView, TemplateView
 from .forms import RegistrarUsuario
 from app_gen_file_rpg.fill_file import FillFile
 from django.contrib.auth.models import User
+from django.views.decorators.csrf import ensure_csrf_cookie
 from django.contrib.auth import authenticate, login      
 from django.http import JsonResponse
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
@@ -123,6 +124,7 @@ def charsheet(request):
         return render(request, 'pages/saved_sheets.html', {'fichas': fichas})
 
 # --- VIEW: CRIANDO (GERAÇÃO E CARREGAMENTO) ---
+@ensure_csrf_cookie
 def criando(request):
     target_lang = request.GET.get('lang', request.POST.get('lang', 'pt'))
     
@@ -167,6 +169,7 @@ def criando(request):
 
 
 # --- VIEW DE FEEDBACK ---
+@ensure_csrf_cookie
 def feedback(request):
     # Gatilho para relatório mensal
     if request.method == 'GET' and request.GET.get('gerar_relatorio') == 'sim':
@@ -319,9 +322,12 @@ def user_registration(request):
                 return JsonResponse({'result': False, 'msg': 'Credenciais inválidas'})
     return JsonResponse({'error': 'Método não permitido'})
 
+@ensure_csrf_cookie
 def password_reset_view(request): return render(request, 'registration/password_reset.html')
 @csrf_exempt
 def password_reset_request(request): return JsonResponse({'msg': 'ok'}) 
+@ensure_csrf_cookie
 def password_recover(request): return render(request, 'pages/password_recover.html')
+@ensure_csrf_cookie
 def password_reset_confirm_page(request, uidb64, token): return render(request, 'pages/password_reset_confirm.html', {'uidb64': uidb64, 'token': token})
 def password_reset_confirm(request): return JsonResponse({'msg': 'ok'})
